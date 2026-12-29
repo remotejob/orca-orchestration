@@ -123,6 +123,8 @@ so the command calls itself forever. See [the spike notes](docs/spike-m0.md) for
 | `docs/design/` | [The three visual directions](docs/design/directions/README.md) and the choice made |
 | `docs/spike-m0.md` | Architecture evidence, deployment checks, limitations and workarounds |
 | `PRODUCT.md`, `DESIGN.md` | Audience, voice and language rules; the design system |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | How the system is built today, and what is not built yet |
+| [`CHANGELOG.md`](CHANGELOG.md), [`WORK_JOURNAL.md`](WORK_JOURNAL.md) | What changed; why, what was learned and what is open |
 
 ## Troubleshooting
 
