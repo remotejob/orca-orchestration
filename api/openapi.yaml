@@ -1,0 +1,109 @@
+openapi: 3.1.0
+info:
+  title: Portfolio API
+  version: 0.1.0
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: /
+security: []
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      summary: Container readiness. Internal only, not routed by the edge Worker.
+      responses:
+        "200":
+          description: The server is accepting requests.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+  /api/v1/hello:
+    get:
+      operationId: getHello
+      summary: Architecture probe that round-trips through the bindings gateway.
+      parameters:
+        - name: X-Request-Id
+          description: Honoured by the container only. The edge Worker always replaces it with its own ID.
+          in: header
+          required: false
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9._-]{1,128}$"
+      responses:
+        "200":
+          description: Greeting with the value returned by the gateway.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, gateway]
+                properties:
+                  message:
+                    type: string
+                  gateway:
+                    type: object
+                    required: [value]
+                    properties:
+                      value:
+                        type: string
+        "502":
+          $ref: "#/components/responses/Problem"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+components:
+  headers:
+    RequestId:
+      schema:
+        type: string
+  responses:
+    Problem:
+      description: RFC 9457 problem details.
+      headers:
+        X-Request-Id:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unavailable:
+      description: Sent by the edge Worker when the API backend cannot be reached.
+      headers:
+        X-Request-Id:
+          $ref: "#/components/headers/RequestId"
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, requestId]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        requestId:
+          type: string

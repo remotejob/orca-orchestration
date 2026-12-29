@@ -1,0 +1,20 @@
+{
+  "name": "web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "lint": "eslint .",
+    "typecheck": "astro check",
+    "test": "astro build && node --test"
+  },
+  "dependencies": {
+    "astro": "7.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "eslint-plugin-astro": "3.2.3"
+  }
+}

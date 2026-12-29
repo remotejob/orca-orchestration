@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    name: TypeScript and Cloudflare build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+      CF_SEND_TELEMETRY: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx --no-install cf deploy --prebuilt --dry-run
+
+  go:
+    name: Go API and image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          # Keep equal to the version of the builder image in api/Dockerfile.
+          go-version: "1.26.12"
+          cache: false
+      - name: Check formatting
+        working-directory: api
+        run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+        working-directory: api
+      - run: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 run ./...
+        working-directory: api
+      - run: go test -race -count=1 ./...
+        working-directory: api
+      - run: go build ./...
+        working-directory: api
+      - run: docker build --platform linux/amd64 --tag api:ci api
+      - name: Check that the image is non-root and under 30 MB
+        run: |
+          test "$(docker image inspect api:ci --format '{{.Config.User}}')" = "65532:65532"
+          size="$(docker image inspect api:ci --format '{{.Size}}')"
+          echo "Image size: ${size} bytes"
+          test "${size}" -lt 30000000
