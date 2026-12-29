@@ -148,7 +148,7 @@ Deep green and signal yellow, with greens in every neutral.
 
 One column in a centred container of at most 1280px. Content starts 160px from the left edge and ends 56px from the right; the line runs at 76px and is 12px wide. Up to 760px wide the values are 54px, 18px, 16px and 8px.
 
-Three breakpoints: 761px (line and padding, skills in two columns, years beside jobs), 961px (header in one row, projects in three columns, the wide diagrams) and 1200px (hero in two columns, once the longest name fits beside the signs). Sections are separated by 72px, or 54px on narrow screens. Everything holds from 320 to 2560px.
+Three breakpoints: 761px (line and padding, skills in two columns, years beside jobs, the portrait beside both hero paragraphs), 961px (header in one row, projects in three columns, the wide diagrams) and 1200px (hero in two columns, once the longest name fits beside the signs). Sections are separated by 72px, or 54px on narrow screens. Everything holds from 320 to 2560px.
 
 ## Elevation & Depth
 
@@ -167,6 +167,10 @@ Circles belong to stops and to nothing else. Signs and buttons have small corner
 ### Signs
 
 Full-width links with an arrow, a name and a short note. Down means further on this page, right means another page, down onto a bar means a file. Focus is an outline inside the sign.
+
+### Portrait
+
+Home page only: beside the hero text, 208px wide, or 116px beside the availability line on narrow screens. Small corners like a sign (10px), never a circle. It must not push the signs off the first screen of a phone.
 
 ### Buttons
 

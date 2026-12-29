@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import portrait from "../../assets/portrait.webp";
 import Hero from "../../components/Hero.astro";
 import Jobs from "../../components/Jobs.astro";
 import Projects from "../../components/Projects.astro";
@@ -26,8 +28,18 @@ const person = await getPerson(lang, Astro.site);
 
 <Base lang={lang} page="/" title={data.title} description={data.description} data={person}>
   <Hero slot="hero" title={data.name} role={data.role}>
-    <p class="lead">{data.lead}</p>
-    <p class="lead">{data.availability}</p>
+    <div class="person">
+      <p class="lead">{data.lead}</p>
+      <Image
+        class="portrait"
+        src={portrait}
+        alt={data.portraitAlt}
+        widths={[232, 416]}
+        sizes="(min-width: 761px) 208px, 116px"
+        loading="eager"
+      />
+      <p class="lead">{data.availability}</p>
+    </div>
     <Signs
       slot="aside"
       signs={[
@@ -63,3 +75,48 @@ const person = await getPerson(lang, Astro.site);
     </section>
   </div>
 </Base>
+
+<style>
+  /* Narrow: the lead, then the photo beside the availability. */
+  .person {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    align-items: center;
+    gap: 20px 18px;
+    margin-top: 24px;
+  }
+
+  .person .lead {
+    margin-top: 0;
+  }
+
+  .person .lead:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .portrait {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+
+  /* Wide: the photo beside both paragraphs. */
+  @media (min-width: 761px) {
+    .person {
+      grid-template-columns: 208px minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      align-items: start;
+      gap: 14px 28px;
+      margin-top: 32px;
+    }
+
+    .person .lead:first-child {
+      grid-column: 2;
+    }
+
+    .portrait {
+      grid-area: 1 / 1 / span 2;
+    }
+  }
+</style>

@@ -15,6 +15,7 @@ lead: "I build AI agents and the infrastructure they run on."
 availability: "I am looking for work in AI. I live in Helsinki and work remotely."
 projectsNote: "Five projects from 2026"
 experienceNote: "Backend 10 years, AI 4 years"
+portraitAlt: "Portrait: a dark-haired man in a navy shirt on a park path"
 cv:
   label: "Download CV"
   note: "PDF, in Russian"

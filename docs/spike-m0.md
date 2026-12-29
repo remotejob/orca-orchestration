@@ -69,8 +69,8 @@ Checked with `docker exec <container> /server probe <url>`.
 
 ## Deployment
 
-Deployed by hand twice on 2026-12-29, with the owner's approval: Milestone 0 (commit 3a42c99), then
-Milestone 2.
+Deployed by hand on 2026-12-29, with the owner's approval: Milestone 0 (commit 3a42c99), then Milestone 2,
+which has since been redeployed from `main`, first from commit 6f3a436.
 
 | Check on the deployed version | Milestone 0 | Milestone 2 |
 | --- | --- | --- |
@@ -83,6 +83,9 @@ Milestone 2.
 
 The Milestone 2 figures are from one short check after the deployment. It was not recorded whether the
 container was cold.
+
+After the deployment of 6f3a436 every live file matched the build. In the first minutes some requests still got
+the previous version, and a new page could load without its stylesheet, so wait before checking.
 
 ## Limitations
 

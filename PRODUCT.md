@@ -129,7 +129,8 @@ what came of it.
 **References:** `bazukin.dev` was named by the owner as a style reference only. Its layout, text and
 images are not copied.
 
-**Portrait:** none on the site. The team never generates a photo of a person or takes one from stock.
+**Portrait:** `web/src/assets/portrait.webp`, supplied by the owner on 2026-12-29 for the home page. The
+team never generates a photo of a person or takes one from stock.
 
 ## Evidence on Hand
 

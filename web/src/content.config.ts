@@ -34,6 +34,7 @@ export const collections = {
       availability: text,
       projectsNote: text,
       experienceNote: text,
+      portraitAlt: text,
       cv: link,
       contact: link,
     }),
