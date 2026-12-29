@@ -1,0 +1,51 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  groups: CollectionEntry<"about">["data"]["skills"];
+}
+---
+
+<div class="skills">
+  {
+    Astro.props.groups.map(({ group, items }) => (
+      <div>
+        <h3>{group}</h3>
+        <ul class="items">
+          {Object.entries(items).map(([name, years]) => (
+            <li>
+              {name} <b>{years}</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+  <slot />
+</div>
+
+<style>
+  .skills {
+    display: grid;
+    gap: 32px 56px;
+  }
+
+  .items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+
+  b {
+    margin-left: 2px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--mist);
+  }
+
+  @media (min-width: 761px) {
+    .skills {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

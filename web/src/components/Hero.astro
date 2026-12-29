@@ -1,0 +1,71 @@
+---
+interface Props {
+  title: string;
+  /** Second line of the h1, on the home page. */
+  role?: string;
+  long?: boolean;
+}
+
+const { title, role, long } = Astro.props;
+---
+
+<div class:list={["hero", { two: Astro.slots.has("aside") }]}>
+  <div>
+    <h1 class:list={["stop", { long }]}>
+      {title}{role && <span class="role"> {role}</span>}
+    </h1>
+    <slot />
+  </div>
+  <slot name="aside" />
+</div>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  h1 {
+    font-size: var(--h1);
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .long {
+    font-size: var(--h1-long);
+    line-height: 1.04;
+    max-width: 14ch;
+  }
+
+  .role {
+    display: block;
+    margin-top: 0.4em;
+    font-size: 0.5em;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--yellow);
+  }
+
+  .hero :global(.lead) {
+    max-width: 46ch;
+    margin-top: 24px;
+    font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4rem);
+    line-height: 1.42;
+  }
+
+  .hero :global(.lead + .lead) {
+    margin-top: 14px;
+  }
+
+  /* Two columns only when the longest name fits beside the signs. */
+  @media (min-width: 1200px) {
+    .two {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+      gap: 56px;
+      align-items: start;
+    }
+  }
+</style>

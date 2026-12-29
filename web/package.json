@@ -11,7 +11,8 @@
     "test": "astro build && node --test"
   },
   "dependencies": {
-    "astro": "7.5.4"
+    "astro": "7.5.4",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

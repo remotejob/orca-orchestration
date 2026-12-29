@@ -1,0 +1,65 @@
+---
+import Hero from "../../components/Hero.astro";
+import Jobs from "../../components/Jobs.astro";
+import Projects from "../../components/Projects.astro";
+import Signs from "../../components/Signs.astro";
+import Skills from "../../components/Skills.astro";
+import Base from "../../layouts/Base.astro";
+import { getPage, getPerson, getProjects, split } from "../../lib/content";
+import { href, langPaths, ui } from "../../lib/i18n";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const home = await getPage("home", lang);
+const about = await getPage("about", lang);
+const projects = await getProjects(lang);
+const { data } = home;
+// The home page shows the first four groups and up to six skills in each.
+const skills = about.data.skills.slice(0, 4).map(({ group, items }) => ({
+  group,
+  items: Object.fromEntries(Object.entries(items).slice(0, 6)),
+}));
+const person = await getPerson(lang, Astro.site);
+---
+
+<Base lang={lang} page="/" title={data.title} description={data.description} data={person}>
+  <Hero slot="hero" title={data.name} role={data.role}>
+    <p class="lead">{data.lead}</p>
+    <p class="lead">{data.availability}</p>
+    <Signs
+      slot="aside"
+      signs={[
+        { href: "#projects", text: t.projects, note: data.projectsNote, icon: "down" },
+        { href: "#experience", text: t.experience, note: data.experienceNote, icon: "down" },
+        { href: data.cv.url, text: data.cv.label, note: data.cv.note, icon: "save", main: true },
+        { href: data.contact.url, text: data.contact.label, note: data.contact.note, icon: "right" },
+      ]}
+    />
+  </Hero>
+  <div class="wrap">
+    {
+      split(home.rendered?.html).sections.map(({ heading, html }) => (
+        <section>
+          <h2 class="stop">{heading}</h2>
+          <div class="prose" set:html={html} />
+        </section>
+      ))
+    }
+    <section id="projects">
+      <h2 class="stop">{t.projects}</h2>
+      <Projects projects={projects} level={3} />
+    </section>
+    <section id="experience">
+      <h2 class="stop">{t.experience}</h2>
+      <Jobs jobs={about.data.jobs} />
+    </section>
+    <section id="skills">
+      <h2 class="stop">{t.skills}</h2>
+      <p class="note">{t.skillsNote}</p>
+      <Skills groups={skills} />
+      <a class="more" href={href(lang, "/about/")}>{t.allSkills}</a>
+    </section>
+  </div>
+</Base>

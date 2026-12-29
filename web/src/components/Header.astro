@@ -1,0 +1,135 @@
+---
+import { href, other, ui, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang: Lang;
+  name: string;
+  /** Russian path of this page. The language switch leads to the same page. */
+  page: string;
+}
+
+const { lang, name, page } = Astro.props;
+const t = ui[lang];
+const to = other(lang);
+const links = [
+  { page: "/projects/", text: t.projects },
+  { page: "/about/", text: t.about },
+  { page: "/contact/", text: t.contact },
+];
+const current = (p: string) => (page === p ? "page" : page.startsWith(p) ? "true" : undefined);
+---
+
+<header>
+  <p class="who">
+    <a class="name" href={href(lang, "/")} aria-current={page === "/" ? "page" : undefined}>{name}</a>
+    <a class="demo" href="#demo">{t.demoShort}</a>
+  </p>
+  <nav aria-label={t.mainNav}>
+    <ul class="links">
+      {
+        links.map((link) => (
+          <li>
+            <a href={href(lang, link.page)} aria-current={current(link.page)}>
+              {link.text}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <a class="lang" href={href(to, page === "/404" ? "/" : page)} lang={to} hreflang={to}>{ui[to].languageName}</a>
+</header>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+    margin-left: calc(var(--line-x) + 2px - var(--content-x));
+    padding-top: 12px;
+    font-size: 1.0625rem;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 9px;
+    text-decoration: none;
+  }
+
+  a:hover,
+  [aria-current] {
+    text-decoration: underline;
+  }
+
+  .who {
+    flex: 1 1 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    align-items: baseline;
+  }
+
+  .name {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .name[aria-current] {
+    text-decoration: none;
+  }
+
+  .demo {
+    color: var(--mint);
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+
+  nav {
+    order: 3;
+    width: 100%;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+  }
+
+  .lang {
+    padding: 6px 10px;
+    border: 2px solid var(--white);
+    border-radius: 6px;
+    font-size: var(--text-s);
+  }
+
+  @media (min-width: 961px) {
+    header {
+      gap: 26px;
+      min-height: 76px;
+      padding-top: 0;
+    }
+
+    .who {
+      font-size: 1.25rem;
+    }
+
+    .demo {
+      font-size: var(--text-s);
+    }
+
+    nav {
+      order: 0;
+      width: auto;
+    }
+
+    .links {
+      gap: 26px;
+    }
+
+    .lang {
+      padding: 6px 14px;
+    }
+  }
+</style>

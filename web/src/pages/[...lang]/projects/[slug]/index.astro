@@ -1,0 +1,122 @@
+---
+import Diagram from "../../../../components/Diagram.astro";
+import Hero from "../../../../components/Hero.astro";
+import Base from "../../../../layouts/Base.astro";
+import { getPage, getPerson, getProjects, split } from "../../../../lib/content";
+import { href, langPaths, ui } from "../../../../lib/i18n";
+
+export async function getStaticPaths() {
+  const paths = await Promise.all(
+    langPaths().map(async ({ params, props }) =>
+      (await getProjects(props.lang)).map((project) => ({
+        params: { ...params, slug: project.data.slug },
+        props: { ...props, project },
+      })),
+    ),
+  );
+  return paths.flat();
+}
+
+const { lang, project } = Astro.props;
+const t = ui[lang];
+const { data } = project;
+const { name } = (await getPage("home", lang)).data;
+const { sections } = split(project.rendered?.html);
+const architecture = t.sections[2];
+const others = (await getProjects(lang)).filter(({ id }) => id !== project.id);
+---
+
+<Base
+  lang={lang}
+  page={`/projects/${data.slug}/`}
+  title={`${data.title}: ${name}`}
+  description={data.summary}
+  image={`${lang}/${data.slug}`}
+  data={{
+    "@type": "SoftwareSourceCode",
+    name: data.title,
+    description: data.summary,
+    codeRepository: data.repo,
+    inLanguage: lang,
+    author: await getPerson(lang, Astro.site),
+  }}
+>
+  <Hero slot="hero" title={data.title} long>
+    <p class="lead">{data.summary}</p>
+    <div slot="aside" class="facts">
+      <dl>
+        <div>
+          <dt>{t.when}</dt>
+          <dd>{data.date}</dd>
+        </div>
+        <div>
+          <dt>{t.stack}</dt>
+          <dd>{data.stack.join(", ")}</dd>
+        </div>
+      </dl>
+      <a href={data.repo}>{t.code}</a>
+    </div>
+  </Hero>
+  <div class="wrap">
+    {
+      sections.map(({ heading, html }) => (
+        <section>
+          <h2 class="stop">{heading}</h2>
+          {heading === architecture && <Diagram project={project} />}
+          <div class="prose" set:html={html} />
+        </section>
+      ))
+    }
+    <section>
+      <h2 class="stop">{t.otherProjects}</h2>
+      <ul class="others">
+        {
+          others.map((p) => (
+            <li>
+              <a href={href(lang, `/projects/${p.data.slug}/`)}>{p.data.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  dl > div {
+    padding-block: 12px;
+    border-bottom: 2px solid var(--green-hover);
+  }
+
+  dt {
+    color: var(--mint);
+    font-size: var(--text-s);
+  }
+
+  dd {
+    font-size: 1.1875rem;
+    font-weight: 700;
+  }
+
+  .facts a {
+    display: block;
+    margin-top: 20px;
+    padding: 15px 20px;
+    border-radius: 8px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .facts a:hover {
+    background: #ffd95f;
+  }
+
+  .others a {
+    display: inline-block;
+    padding-block: 6px;
+    font-weight: 700;
+  }
+</style>

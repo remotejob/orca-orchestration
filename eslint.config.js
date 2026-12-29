@@ -12,6 +12,8 @@ export default defineConfig(
     ".claude/",
     ".gemini/",
     "api/",
+    "test-results/",
+    "playwright-report/",
   ]),
   js.configs.recommended,
   tseslint.configs.recommended,

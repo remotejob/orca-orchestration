@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro";
+import { href, ui, type Lang } from "../lib/i18n";
+import Hero from "./Hero.astro";
+import Signs from "./Signs.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<Base lang={lang} page="/404" title={t.notFoundTitle} description={t.notFoundText} error>
+  <Hero slot="hero" title={t.notFoundTitle} long>
+    <p class="lead">{t.notFoundText}</p>
+    <Signs
+      slot="aside"
+      signs={[
+        { href: href(lang, "/"), text: t.toHome, icon: "right", main: true },
+        { href: href(lang, "/projects/"), text: t.projects, icon: "right" },
+        { href: href(lang, "/contact/"), text: t.contact, icon: "right" },
+      ]}
+    />
+  </Hero>
+</Base>

@@ -1,0 +1,126 @@
+---
+import { diagrams } from "../lib/diagrams";
+import type { Project } from "../lib/content";
+
+interface Props {
+  project: Project;
+}
+
+const { slug, lang, diagram } = Astro.props.project.data;
+const drawing = diagrams[slug];
+if (!drawing) throw new Error(`${slug}: no diagram in lib/diagrams.ts`);
+
+// Every label must be drawn, and everything drawn must have a label.
+const words = Object.keys(diagram.labels).sort().join();
+const drawn = [...Object.keys(drawing.wide.stops), drawing.wide.centre?.name ?? []].flat().sort().join();
+if (words !== drawn) throw new Error(`${lang}/${slug}: labels [${words}] do not match stops [${drawn}]`);
+const label = (stop: string) => diagram.labels[stop]!;
+---
+
+<figure class="field">
+  {
+    (["wide", "tall"] as const).map((shape) => {
+      const { width, height, lines, stops, arrows, centre } = drawing[shape];
+      // Sizes are attributes, not CSS, so web/test can measure the words against the drawing.
+      const name = { "font-size": shape === "wide" ? 25 : 22, "font-weight": 800 };
+      const note = { "font-size": 17, "font-weight": 400 };
+      return (
+        <svg class={shape} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={diagram.alt}>
+          {lines.map(({ d, dashed }) => (
+            <path class="line" d={d} stroke-dasharray={dashed ? "18 12" : undefined} />
+          ))}
+          {arrows.map(([x, y, turn]) => (
+            <path class="arrow" d="M-9 -8 9 0 -9 8z" transform={`translate(${x} ${y}) rotate(${turn})`} />
+          ))}
+          {Object.entries(stops).map(([stop, { x, y, dx, dy, anchor }]) => (
+            <g text-anchor={anchor ?? "start"}>
+              <circle cx={x} cy={y} r="15" />
+              <text class="name" {...name} x={x + dx} y={y + dy}>
+                {label(stop)[0]}
+              </text>
+              <text {...note} x={x + dx} y={y + dy + 24}>
+                {label(stop)[1]}
+              </text>
+            </g>
+          ))}
+          {centre && (
+            <g text-anchor="middle">
+              <text class="name" {...name} x={centre.x} y={centre.y}>
+                {label(centre.name)[0]}
+              </text>
+              <text {...note} x={centre.x} y={centre.y + 26}>
+                {label(centre.name)[1]}
+              </text>
+            </g>
+          )}
+        </svg>
+      );
+    })
+  }
+</figure>
+
+<style>
+  figure {
+    margin-bottom: 28px;
+    padding: 32px 28px;
+    border-radius: 12px;
+    /* Forced colours would change the field but not the words drawn on it. */
+    forced-color-adjust: none;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .tall {
+    display: none;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--yellow);
+    stroke-width: 12;
+  }
+
+  .arrow {
+    fill: var(--ink);
+  }
+
+  circle {
+    fill: var(--white);
+    stroke: var(--ink);
+    stroke-width: 7;
+  }
+
+  text {
+    fill: var(--mint);
+  }
+
+  .name {
+    fill: var(--white);
+  }
+
+  /* Below this width the words of the wide drawing would be too small to read. */
+  @media (max-width: 960px) {
+    .wide {
+      display: none;
+    }
+
+    .tall {
+      display: block;
+      max-width: 420px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    /* Full width of the screen, over the route line. */
+    figure {
+      position: relative;
+      margin-inline: calc(-1 * var(--content-x)) calc(-1 * var(--content-end));
+      padding: 28px 18px;
+      border-radius: 0;
+    }
+  }
+</style>

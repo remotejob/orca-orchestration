@@ -15,7 +15,8 @@ export default defineConfig({
     entrypoint,
     compatibilityDate: "2026-12-28",
     // Static files are served without running the Worker; only the API runs it first.
-    assets: { runWorkerFirst: ["/api", "/api/*"] },
+    // An unknown path gets the nearest 404.html, so /en/... gets the English page.
+    assets: { runWorkerFirst: ["/api", "/api/*"], notFoundHandling: "404-page" },
     env: { ASSETS: bindings.assets() },
     exports: {
       ApiContainer: exports.durableObject({ storage: "sqlite", container: api }),

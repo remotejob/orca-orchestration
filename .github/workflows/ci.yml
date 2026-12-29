@@ -31,6 +31,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npx --no-install playwright install --with-deps chromium
+      # Serves the build made above, without containers.
+      - run: npx --no-install playwright test
       - run: npx --no-install cf deploy --prebuilt --dry-run
 
   go:

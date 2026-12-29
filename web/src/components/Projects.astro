@@ -1,0 +1,71 @@
+---
+import type { Project } from "../lib/content";
+import { href } from "../lib/i18n";
+
+interface Props {
+  projects: Project[];
+  /** Heading level of each project name. */
+  level: 2 | 3;
+}
+
+const { projects, level } = Astro.props;
+const Heading = `h${level}` as "h2" | "h3";
+---
+
+<ul class="board">
+  {
+    projects.map(({ data }) => (
+      <li class="halt">
+        <Heading class="title">
+          <a href={href(data.lang, `/projects/${data.slug}/`)}>{data.title}</a>
+        </Heading>
+        <p>{data.summary}</p>
+        <p class="note">
+          {data.date}
+          <span>{data.stack.join(", ")}</span>
+        </p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  li {
+    display: grid;
+    gap: 8px;
+    padding-block: 18px;
+    border-top: 2px solid var(--mist);
+  }
+
+  .title {
+    margin: 0;
+    font-size: 1.3125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
+  a:hover {
+    text-decoration-thickness: 4px;
+  }
+
+  .note {
+    font-size: var(--text-s);
+  }
+
+  span {
+    display: block;
+  }
+
+  @media (min-width: 961px) {
+    li {
+      grid-template-columns: 1fr 1.2fr 190px;
+      gap: 28px;
+      padding-block: 22px;
+    }
+
+    .title {
+      font-size: 1.375rem;
+    }
+  }
+</style>

@@ -4,5 +4,5 @@
     "types": ["node", "@cloudflare/workers-types"],
     "allowImportingTsExtensions": true
   },
-  "files": ["cloudflare.config.ts", "vite.config.ts", "worker/env.d.ts"]
+  "files": ["cloudflare.config.ts", "vite.config.ts", "worker/env.d.ts", "playwright.config.ts"]
 }

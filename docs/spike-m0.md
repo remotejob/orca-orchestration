@@ -6,7 +6,8 @@ Date: 2026-12-29. Host: Linux, Docker 28.1.1, buildx 0.23.0.
 
 The architecture of issue #1 works in local simulation: a prerendered page from static assets,
 `/api/*` through Worker, Durable Object and Go container, and a Go call back into the Worker
-through an outbound intercept. **Nothing was deployed**, so production behaviour is unproven.
+through an outbound intercept. The evidence below is local unless it says otherwise; the later
+deployment is recorded under "Deployment".
 
 ## Versions
 
@@ -66,6 +67,23 @@ Checked with `docker exec <container> /server probe <url>`.
 | `http://bindings.internal/v1/probe` | 200 `{"value":"gateway-ok"}` |
 | `http://172.17.0.1:8080`, `http://host.docker.internal:8080` | **reachable** |
 
+## Deployment
+
+Deployed by hand twice on 2026-12-29, with the owner's approval: Milestone 0 (commit 3a42c99), then
+Milestone 2.
+
+| Check on the deployed version | Milestone 0 | Milestone 2 |
+| --- | --- | --- |
+| Static pages | 200 | 200 (home, projects, a case study, about, contact) |
+| API through the gateway | 200 | 200 |
+| First API request | 5.4 s, including container start | 1.1 s |
+| Later API requests | 0.07-0.12 s | 0.10-0.13 s |
+| Unknown paths | 404 | 404 in both languages |
+| Security headers, canonical link, `noindex` | not checked | present |
+
+The Milestone 2 figures are from one short check after the deployment. It was not recorded whether the
+container was cold.
+
 ## Limitations
 
 - **The container can reach services on the Docker host** through the bridge gateway, despite
@@ -77,8 +95,7 @@ Checked with `docker exec <container> /server probe <url>`.
 - The dev server listens on `localhost` (IPv6 `::1` here), port 5173.
 - Concurrency: in review, 30 parallel requests were sent locally and all returned 200. Nothing
   heavier was tried.
-- Not tested: production deploy, rollout of a new image to a running container, HTTPS
-  interception.
+- Not tested: rollout of a new image to a running container, HTTPS interception.
 
 ## Deviations and workarounds
 
@@ -108,7 +125,8 @@ deeply nested documents, and CSS injection in css-what. They are build-time pack
 page ships no JavaScript, and Milestone 0 has no SVG input. No fixed svgo release exists yet. CI
 does not gate on `npm audit`. Do not run `npm audit fix --force`; it downgrades Astro to 5.15.9.
 
-**Follow-up:** check this chain again before the site processes SVG diagrams (Milestone 2).
+Checked again in Milestone 2: the same 5 findings. The SVG diagrams are written in this
+repository and do not go through svgo, and no script is shipped to browsers.
 
 ## Follow-up for Milestone 3
 

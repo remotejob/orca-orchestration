@@ -16,12 +16,15 @@
     "dev": "npm run build --workspace web && cf dev",
     "build": "npm run build --workspace web && cf build",
     "lint": "eslint .",
-    "typecheck": "tsc --project tsconfig.node.json && npm run typecheck --workspace web --workspace worker",
-    "test": "npm run test --workspace web --workspace worker"
+    "typecheck": "tsc --project tsconfig.node.json && tsc --project tests/tsconfig.json && npm run typecheck --workspace web --workspace worker",
+    "test": "npm run test --workspace web --workspace worker",
+    "test:browser": "npm run build && playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@cloudflare/vite-plugin": "2.2.3",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
     "cf": "1.4.0",
     "eslint": "10.17.0",

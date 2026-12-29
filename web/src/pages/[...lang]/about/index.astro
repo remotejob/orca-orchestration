@@ -1,0 +1,73 @@
+---
+import Hero from "../../../components/Hero.astro";
+import Jobs from "../../../components/Jobs.astro";
+import Skills from "../../../components/Skills.astro";
+import Base from "../../../layouts/Base.astro";
+import { getPage, getPerson, split } from "../../../lib/content";
+import { langPaths, ui } from "../../../lib/i18n";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const { data, rendered } = await getPage("about", lang);
+const { cv } = (await getPage("home", lang)).data;
+const { intro, sections } = split(rendered?.html);
+const person = await getPerson(lang, Astro.site);
+---
+
+<Base lang={lang} page="/about/" title={data.title} description={data.description} data={person}>
+  <Hero slot="hero" title={data.heading} long>
+    <div class="lead intro" set:html={intro} />
+    <a class="cv" href={cv.url}>{cv.label} ({cv.note})</a>
+  </Hero>
+  <div class="wrap">
+    <section>
+      <h2 class="stop">{t.experience}</h2>
+      <Jobs jobs={data.jobs} />
+    </section>
+    <section>
+      <h2 class="stop">{t.skills}</h2>
+      <p class="note">{t.skillsNote}</p>
+      <Skills groups={data.skills} />
+    </section>
+    {
+      sections.map(({ heading, html }) => (
+        <section>
+          <h2 class="stop">{heading}</h2>
+          <div class="prose" set:html={html} />
+        </section>
+      ))
+    }
+    <section>
+      <h2 class="stop">{t.languages}</h2>
+      <p>{data.languages}</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .intro {
+    max-width: 62ch;
+  }
+
+  .intro > :global(p + p) {
+    margin-top: 14px;
+  }
+
+  .cv {
+    display: inline-block;
+    margin-top: 28px;
+    padding: 15px 24px;
+    border-radius: 8px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .cv:hover {
+    background: #ffd95f;
+  }
+</style>

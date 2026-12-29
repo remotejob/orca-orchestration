@@ -1,0 +1,29 @@
+---
+import Hero from "../../../components/Hero.astro";
+import Signs from "../../../components/Signs.astro";
+import Base from "../../../layouts/Base.astro";
+import { getPage } from "../../../lib/content";
+import { langPaths } from "../../../lib/i18n";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props;
+const { data, rendered } = await getPage("contact", lang);
+const { cv } = (await getPage("home", lang)).data;
+---
+
+<Base lang={lang} page="/contact/" title={data.title} description={data.description}>
+  <Hero slot="hero" title={data.heading}>
+    <div class="lead" set:html={rendered?.html} />
+    <Signs
+      slot="aside"
+      signs={data.links.map(({ label, text, url }, i) => ({
+        href: url,
+        text: label,
+        note: text,
+        icon: url === cv.url ? "save" : "right",
+        main: i === 0,
+      }))}
+    />
+  </Hero>
+</Base>

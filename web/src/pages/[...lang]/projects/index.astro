@@ -1,0 +1,27 @@
+---
+import Hero from "../../../components/Hero.astro";
+import Projects from "../../../components/Projects.astro";
+import Base from "../../../layouts/Base.astro";
+import { getPage, getProjects } from "../../../lib/content";
+import { langPaths } from "../../../lib/i18n";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props;
+const { data, rendered } = await getPage("projectList", lang);
+---
+
+<Base lang={lang} page="/projects/" title={data.title} description={data.description}>
+  <Hero slot="hero" title={data.heading}>
+    <div class="lead" set:html={rendered?.html} />
+  </Hero>
+  <div class="wrap list">
+    <Projects projects={await getProjects(lang)} level={2} />
+  </div>
+</Base>
+
+<style>
+  .list {
+    padding-top: 40px;
+  }
+</style>

@@ -1,0 +1,15 @@
+---
+interface Props {
+  name: "down" | "right" | "save";
+}
+
+const paths = {
+  down: "M20 5V34M8 22 20 34 32 22",
+  right: "M5 20H34M22 8 34 20 22 32",
+  save: "M20 4V26M10 17 20 27 30 17M5 36H35",
+};
+---
+
+<svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true">
+  <path d={paths[Astro.props.name]}></path>
+</svg>

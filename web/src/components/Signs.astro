@@ -1,0 +1,123 @@
+---
+import Icon from "./Icon.astro";
+
+export interface Sign {
+  href: string;
+  text: string;
+  note?: string;
+  icon: "down" | "right" | "save";
+  /** The one main action on the page. */
+  main?: boolean;
+}
+
+interface Props {
+  signs: Sign[];
+}
+
+// A zero-width space after "/" lets long addresses break there on narrow screens.
+---
+
+<ul class="signs">
+  {
+    Astro.props.signs.map((sign) => (
+      <li>
+        <a href={sign.href} class:list={{ main: sign.main }}>
+          <Icon name={sign.icon} />
+          <span>
+            {sign.text}
+            {sign.note && <small>{sign.note.replace("/", "/\u200b")}</small>}
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .signs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 64px;
+    padding: 12px 16px;
+    background: var(--green-raised);
+    color: var(--white);
+    font-size: var(--text-l);
+    font-weight: 700;
+    line-height: 1.15;
+    text-decoration: none;
+  }
+
+  li:first-child a {
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  li:last-child a {
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+
+  a:hover {
+    background: var(--green-hover);
+  }
+
+  a:focus-visible {
+    position: relative;
+    outline-color: var(--white);
+    outline-offset: -5px;
+  }
+
+  .main {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+
+  .main:hover {
+    background: #ffd95f;
+  }
+
+  .main:focus-visible {
+    outline-color: var(--ink);
+  }
+
+  span {
+    min-width: 0;
+  }
+
+  small {
+    display: block;
+    margin-top: 4px;
+    font-size: var(--text-s);
+    font-weight: 400;
+    color: var(--mint);
+  }
+
+  .main small {
+    color: var(--ink);
+  }
+
+  a > :global(svg) {
+    flex: none;
+    width: 32px;
+    height: 32px;
+  }
+
+  @media (min-width: 761px) {
+    a {
+      gap: 20px;
+      min-height: 82px;
+      padding: 17px 22px;
+      font-size: 1.5625rem;
+    }
+
+    a > :global(svg) {
+      width: 40px;
+      height: 40px;
+    }
+  }
+</style>

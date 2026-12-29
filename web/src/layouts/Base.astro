@@ -1,0 +1,142 @@
+---
+import font from "../assets/fonts/GolosText.woff2?url";
+import { INDEXABLE } from "../config";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { getPage } from "../lib/content";
+import { href, LANGS, other, ui, type Lang } from "../lib/i18n";
+import "../styles/global.css";
+
+interface Props {
+  lang: Lang;
+  /** Russian path of this page, such as "/projects/". */
+  page: string;
+  title: string;
+  description: string;
+  /** Path of the social image without extension, such as "ru/ai-agents-in-go". */
+  image?: string;
+  /** Structured data of the page, without the context. */
+  data?: Record<string, unknown>;
+  /** The 404 page has no address of its own. */
+  error?: boolean;
+}
+
+const { lang, page, title, description, image = lang, data, error } = Astro.props;
+const home = await getPage("home", lang);
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const url = absolute(href(lang, page));
+const social = absolute(`/og/${image}.png`);
+// "<" is escaped so that no text can close the script element.
+const jsonLd = data && JSON.stringify({ "@context": "https://schema.org", ...data }).replaceAll("<", "\\u003c");
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b4a3b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    {
+      !error && (
+        <Fragment>
+          <link rel="canonical" href={url} />
+          {LANGS.map((l) => (
+            <link rel="alternate" hreflang={l} href={absolute(href(l, page))} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={absolute(page)} />
+          <meta property="og:type" content="website" />
+          <meta property="og:url" content={url} />
+          <meta property="og:site_name" content={home.data.name} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:locale" content={ui[lang].locale} />
+          <meta property="og:locale:alternate" content={ui[other(lang)].locale} />
+          <meta property="og:image" content={social} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={title} />
+          <meta name="twitter:card" content="summary_large_image" />
+        </Fragment>
+      )
+    }
+    {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+    {!INDEXABLE && <meta name="robots" content="noindex" />}
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui[lang].skip}</a>
+    <div class="field top">
+      <div class="wrap">
+        <Header lang={lang} name={home.data.name} page={page} />
+      </div>
+    </div>
+    <main id="main" tabindex="-1">
+      <div class="field">
+        <div class="wrap first">
+          <slot name="hero" />
+        </div>
+      </div>
+      <slot />
+    </main>
+    <Footer home={home} />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 12px;
+    top: -80px;
+    z-index: 1;
+    padding: 10px 16px;
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .skip:focus {
+    top: 12px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  /* The line starts at the first stop, not above it. */
+  .top .wrap::before {
+    content: none;
+  }
+
+  .first {
+    padding-block: 40px 36px;
+  }
+
+  .first::before {
+    top: 62px;
+  }
+
+  @media (min-width: 761px) {
+    .first {
+      padding-block: 88px 64px;
+    }
+
+    .first::before {
+      top: 122px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .first::before {
+      transform-origin: top;
+      animation: draw 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes draw {
+      from {
+        transform: scaleY(0);
+      }
+    }
+  }
+</style>

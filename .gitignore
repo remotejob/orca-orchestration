@@ -12,6 +12,8 @@ dist/
 web/dist/
 web/.astro/
 coverage/
+test-results/
+playwright-report/
 *.log
 
 # Local agent settings
